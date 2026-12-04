@@ -12,7 +12,7 @@ I highly recommend forking it and building on top of it, ideally with a coding a
 
 ## This fork — my TV customizations
 
-This is a private fork of CleanFrame set up for my **Samsung UN43TU7000FXZA** (TU7000, Tizen 5.5). This section records what I changed so I can rebuild or adapt it later. Machine-specific values (SDK path, certificate profile, app identity, TV address, serial/DUID, recovery baselines) stay in the git-ignored `.local/` and are never committed.
+This is a personal fork of CleanFrame set up for my **Samsung UN43TU7000FXZA** (TU7000, Tizen 5.5). This section records what I changed so I can rebuild or adapt it later. Machine-specific values (SDK path, certificate profile, app identity, TV address, serial/DUID, recovery baselines) stay in the git-ignored `.local/` and are never committed.
 
 ### Home screen
 - **Dock — 6 apps, in order:** YouTube (opens TizenTube, ad-free — see below), Prime Video, Apple TV, Crunchyroll, Netflix, HBO Max.
