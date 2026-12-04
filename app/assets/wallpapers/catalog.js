@@ -226,5 +226,125 @@ window.CleanFrameWallpapers = [
     "listColumn": 0,
     "dockQuiet": false,
     "clockMist": false
+  },
+  {
+    "id": "rl-first-light",
+    "name": "Ridgelines: first light",
+    "src": "assets/wallpapers/rl-first-light.jpg",
+    "thumb": "assets/wallpapers/rl-first-light-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-valley-mist",
+    "name": "Ridgelines: valley mist",
+    "src": "assets/wallpapers/rl-valley-mist.jpg",
+    "thumb": "assets/wallpapers/rl-valley-mist-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-golden-hour",
+    "name": "Ridgelines: golden hour",
+    "src": "assets/wallpapers/rl-golden-hour.jpg",
+    "thumb": "assets/wallpapers/rl-golden-hour-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-dusk",
+    "name": "Ridgelines: dusk",
+    "src": "assets/wallpapers/rl-dusk.jpg",
+    "thumb": "assets/wallpapers/rl-dusk-thumb.jpg",
+    "tone": "dark",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-smoke-haze",
+    "name": "Ridgelines: smoke haze",
+    "src": "assets/wallpapers/rl-smoke-haze.jpg",
+    "thumb": "assets/wallpapers/rl-smoke-haze-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-moonrise",
+    "name": "Ridgelines: moonrise",
+    "src": "assets/wallpapers/rl-moonrise.jpg",
+    "thumb": "assets/wallpapers/rl-moonrise-thumb.jpg",
+    "tone": "dark",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-starfield",
+    "name": "Ridgelines: starfield",
+    "src": "assets/wallpapers/rl-starfield.jpg",
+    "thumb": "assets/wallpapers/rl-starfield-thumb.jpg",
+    "tone": "dark",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
+  },
+  {
+    "id": "rl-aurora",
+    "name": "Ridgelines: aurora",
+    "src": "assets/wallpapers/rl-aurora.jpg",
+    "thumb": "assets/wallpapers/rl-aurora-thumb.jpg",
+    "tone": "dark",
+    "ut": {
+      "tr": "mist",
+      "br": "mist"
+    },
+    "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": true
   }
 ];

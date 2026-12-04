@@ -35,8 +35,11 @@
   var MODES = [
     { id: 'fixed', name: 'Fixed', min: 0 }, { id: 'open', name: 'Each time Home opens', min: 0 },
     { id: '5', name: 'Every 5 minutes', min: 5 }, { id: '15', name: 'Every 15 minutes', min: 15 },
-    { id: '60', name: 'Every hour', min: 60 }
+    { id: '60', name: 'Every hour', min: 60 }, { id: 'daypart', name: 'Follows time of day', min: 15 }
   ];
+  // Ridgelines scenes by hour of the day (from 05:00, 12:00, 17:00 and 21:00); each part rotates every 15 minutes.
+  var DAYPARTS = [[5, ['rl-first-light', 'rl-valley-mist']], [12, ['rl-valley-mist', 'rl-smoke-haze']],
+    [17, ['rl-golden-hour', 'rl-dusk']], [21, ['rl-moonrise', 'rl-starfield', 'rl-aurora']]];
   var KEY = 'cleanframe.home.v1', storageOk = true, catalog = { loading: false, loaded: false, error: null, request: 0, revision: 0 };
   var QA = window.ShoreQA = { minuteMs: window.ShoreQA && window.ShoreQA.minuteMs || 60000 };
   var FONTS = {
@@ -95,6 +98,13 @@
   /* ---------- Helpers ---------- */
   function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
   function wall(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; return null; }
+  function daypartWalls() {
+    var h = new Date().getHours(), g = DAYPARTS[DAYPARTS.length - 1][1], i;
+    for (i = 0; i < DAYPARTS.length; i++) if (h >= DAYPARTS[i][0]) g = DAYPARTS[i][1];
+    g = g.filter(function (id) { return !!wall(id); });
+    return g.length ? g : [WALLS[0].id];
+  }
+  function daypartNext(id) { var g = daypartWalls(); return g[(g.indexOf(id) + 1) % g.length]; }
   function wallIndex(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return i; return 0; }
   function frostClass(w) { var i = [.12, .20, .30, .36, .44].indexOf(w.frostVeil); return i > 0 ? ' fv-' + (i + 1) : ''; }
   function wallClasses(w) { return frostClass(w) + (w.listColumn ? ' lc-' + w.listColumn : '') + (w.dockQuiet ? ' db-quiet' : '') + (w.clockMist ? ' tl-mist' : ''); }
@@ -348,9 +358,9 @@
       bg: pick(modern.bg, LOOK_VALUES.bg, legacyList ? 'dark' : 'photo'), layout: pick(modern.layout, LOOK_VALUES.layout, legacyList ? 'list' : 'dock'),
       apps: pick(modern.apps, LOOK_VALUES.apps, legacyList ? 'text' : 'both'), controls: pick(modern.controls, LOOK_VALUES.controls, 'both'),
       focus: pick(modern.focus, LOOK_VALUES.focus, legacyList ? 'type' : 'glass'), material: pick(modern.material, LOOK_VALUES.material, 'soft'),
-      font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
+      font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : daypartWalls()[0],
       home: h, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
-      mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed')
+      mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'daypart')
     };
   }
   function serialise(c) {
@@ -370,6 +380,7 @@
     S.stack = [{ id: 'home', f: { zone: 'apps', u: 0 } }];
     S.sel = S.c.lastApp; S.selIdx = S.c.home.indexOf(S.sel);
     if (saved && initial.mode === 'open') initial.wall = WALLS[(wallIndex(initial.wall) + 1) % WALLS.length].id;
+    if (initial.mode === 'daypart' && daypartWalls().indexOf(initial.wall) < 0) initial.wall = daypartWalls()[0];
     // Keep the old schema keys alongside the builder values for in-place updates.
     try { localStorage.setItem(KEY, JSON.stringify(serialise(initial))); S.c = initial; storageOk = true; } catch (e) { storageOk = false; }
   }
@@ -465,16 +476,24 @@
     if (!a || busy) return;
     if (S.c.home.indexOf(id) >= 0) { c = next(S.c.home.slice(), S.c.recent.slice()); c.lastApp = id; write(c, 'Last app'); }
     S.press = id; S.lastLaunch = a.name;
-    perform(a.name, function (done) { FrameDevice.launchApp(a.appId, done); });
+    perform(a.name, function (done) {
+      var retried = false;
+      // A placeholder ID (no package prefix) or a failed launch reads the installed apps once, then tries the real ID.
+      function go() { FrameDevice.launchApp(a.appId, function (err) { if (err && !retried && !catalog.loaded) { retried = true; refreshCatalog(go); } else done(err); }); }
+      if (a.appId.indexOf('.') < 0 && !catalog.loaded) { retried = true; refreshCatalog(go); } else go();
+    });
   }
-  function refreshCatalog() {
+  var catalogWaiters = [];
+  function catalogDone() { var list = catalogWaiters; catalogWaiters = []; list.forEach(function (fn) { fn(); }); }
+  function refreshCatalog(done) {
     var request, oldFocus;
+    if (typeof done === 'function') catalogWaiters.push(done);
     if (catalog.loading) return;
     request = ++catalog.request; catalog.loading = true; catalog.error = null;
     FrameDevice.apps(function (err, entries) {
       if (request !== catalog.request) return;
       catalog.loading = false;
-      if (err) { catalog.error = err.message || 'Could not read installed apps.'; if (!catalog.loaded) ALPHA = []; render(); return; }
+      if (err) { catalog.error = err.message || 'Could not read installed apps.'; if (!catalog.loaded) ALPHA = []; render(); catalogDone(); return; }
       oldFocus = top().id === 'apps' ? ALPHA[top().f.i] : null;
       ALPHA = [];
       entries.forEach(function (entry) {
@@ -490,7 +509,7 @@
       ALPHA.sort(function (a, b) { return app(a).name.toLowerCase().localeCompare(app(b).name.toLowerCase()); });
       catalog.loaded = true; catalog.error = null; catalog.revision++;
       if (top().id === 'apps' && oldFocus && ALPHA.indexOf(oldFocus) >= 0) top().f.i = ALPHA.indexOf(oldFocus);
-      norm(); render();
+      norm(); render(); catalogDone();
     });
   }
 
@@ -1794,13 +1813,15 @@
     activeSince = Date.now();
     rotationTimer = setTimeout(function () {
       pauseRotation(); activeMs = 0;
-      if (rotationActive()) setLook({ wall: WALLS[(wallIndex(S.c.wall) + 1) % WALLS.length].id }, { row: 'bg' });
+      if (rotationActive()) setLook({ wall: S.c.mode === 'daypart' ? daypartNext(S.c.wall) : WALLS[(wallIndex(S.c.wall) + 1) % WALLS.length].id }, { row: 'bg' });
     }, Math.max(10, mode().min * QA.minuteMs - activeMs));
   }
   function updateClock() {
     clearTimeout(clockTimer);
     if (document.hidden) return;
     if (top().id === 'home' || isSettingsDetail(top())) renderCaption(top(), homeState(top()));
+    // Change scene straight away when the hour moves into the next part of the day.
+    if (S.c.mode === 'daypart' && rotationActive() && daypartWalls().indexOf(S.c.wall) < 0) setLook({ wall: daypartWalls()[0] }, { row: 'bg' });
     clockTimer = setTimeout(updateClock, 60000 - (Date.now() % 60000) + 30);
   }
   function focusStage() { try { stage.focus({ preventScroll: true }); } catch (e) { stage.focus(); } }
@@ -1927,6 +1948,4 @@
   initialise();
   setLook({}, { transient: true, startup: true });
   norm(); render(); fit(); focusStage(); updateClock(); syncRotation();
-  // Read installed apps once on the TV, so Home launches each service by its real app ID.
-  if (window.tizen) refreshCatalog();
 })();
