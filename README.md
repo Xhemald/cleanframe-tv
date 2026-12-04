@@ -10,6 +10,37 @@ I built CleanFrame for one TV: my own Samsung The Frame, running Tizen. I'm shar
 
 I highly recommend forking it and building on top of it, ideally with a coding agent that can help you understand and adapt the setup. Start with the browser preview, make the interface your own, then work through TV installation when you're ready. Native Home/startup changes need particular care; the setup guide covers the risks and recovery steps.
 
+## This fork — my TV customizations
+
+This is a private fork of CleanFrame set up for my **Samsung UN43TU7000FXZA** (TU7000, Tizen 5.5). This section records what I changed so I can rebuild or adapt it later. Machine-specific values (SDK path, certificate profile, app identity, TV address, serial/DUID, recovery baselines) stay in the git-ignored `.local/` and are never committed.
+
+### Home screen
+- **Dock — 6 apps, in order:** YouTube, Prime Video, Apple TV, Crunchyroll, Netflix, HBO Max.
+- **Wallpaper:** the *Ridgelines* set, rotating with the time of day.
+- **Greeting:** a time-of-day line — "Good morning / afternoon / evening, X".
+- **App Library** enabled (the *All apps* control on the Home bar).
+
+Where these live in the code:
+
+| Change | Location |
+| --- | --- |
+| Dock contents and order | `DEFAULT_HOME` in `app/main.js` |
+| Crunchyroll + HBO Max as known apps | `PRIMARY_APPS` in `app/main.js`; `IDS` / `NAME_BRANDS` in `app/device.js` |
+| Greeting text and name | `GREETING_NAME` and the time-of-day helper in `app/main.js` |
+| Replace older saved layout on reinstall | saved-layout key bumped to `cleanframe.home.v2` in `app/main.js` |
+
+The Crunchyroll and HBO Max tiles bind to the real apps automatically once those are installed from the Samsung store (the launcher resolves them by name on next open).
+
+### Build, sign and install
+Built and signed with my own certificate profile through Tizen Studio, then installed over SDB with `python scripts/tv.py install` and launched with `python scripts/tv.py launch`. The SDK path, certificate profile, app identity and TV address live only in the ignored `.local/` (`signing.json`, `device.json`).
+
+### Native Home button and power-on — attempted, not kept (and why)
+I tried the optional native Home-button redirect: a signed key-route package that adds an `override` `XF86Home` rule targeting CleanFrame. On this TU7000 it **installs cleanly but does not win** — the TV arbitrates the Home key through a root-owned priority policy (`/etc/tvctx-manager/`) that keeps Samsung's Smart Hub ahead of any added rule. Outranking it would require editing Samsung's protected system files, which is unsafe and off-limits, so I **rolled the package back to the exact pre-install state** (Samsung's own rules were never modified, and a read-only baseline of the key-rule table was captured first).
+
+Power-on straight into CleanFrame has no safe path on this model either: "Autorun Last App" only resumes live TV, and the only true boot redirect is a boot-partition write that carries a factory-reset risk, which I deliberately avoided.
+
+**Net result:** CleanFrame is a polished home-screen app I open from the Apps row. Deep system integration (physical Home button, power-on) isn't safely achievable on this locked-down 2020 model.
+
 ## Try the interface
 
 You need Node.js 22.13+ (22 LTS), or 24+, and Python 3.10+ to run the browser preview.
