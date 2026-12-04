@@ -15,10 +15,12 @@ I highly recommend forking it and building on top of it, ideally with a coding a
 This is a private fork of CleanFrame set up for my **Samsung UN43TU7000FXZA** (TU7000, Tizen 5.5). This section records what I changed so I can rebuild or adapt it later. Machine-specific values (SDK path, certificate profile, app identity, TV address, serial/DUID, recovery baselines) stay in the git-ignored `.local/` and are never committed.
 
 ### Home screen
-- **Dock — 6 apps, in order:** YouTube, Prime Video, Apple TV, Crunchyroll, Netflix, HBO Max.
+- **Dock — 6 apps, in order:** YouTube (opens TizenTube, ad-free — see below), Prime Video, Apple TV, Crunchyroll, Netflix, HBO Max.
+- **Weather:** a live conditions pill centred at the top — New York City temperature and sky from Open-Meteo (free, no API key), refreshed every 15 minutes.
 - **Wallpaper:** the *Ridgelines* set, rotating with the time of day.
 - **Greeting:** a time-of-day line — "Good morning / afternoon / evening, X".
 - **App Library** enabled (the *All apps* control on the Home bar).
+- **Art Mode control removed** — it is a Samsung *Frame*-only feature (`org.tizen.art-app`) that this TU7000 does not have, so the button did nothing.
 
 Where these live in the code:
 
@@ -28,8 +30,14 @@ Where these live in the code:
 | Crunchyroll + HBO Max as known apps | `PRIMARY_APPS` in `app/main.js`; `IDS` / `NAME_BRANDS` in `app/device.js` |
 | Greeting text and name | `GREETING_NAME` and the time-of-day helper in `app/main.js` |
 | Replace older saved layout on reinstall | saved-layout key bumped to `cleanframe.home.v2` in `app/main.js` |
+| Weather pill (New York City) | weather module + `fetchWeather()` in `app/main.js`; `.weather-chip` in `app/style.css`; `internet` privilege and Open-Meteo `<access>` in `app/config.xml` |
+| YouTube tile opens TizenTube | `appId` of the `youtube` entry in `PRIMARY_APPS`, `app/main.js` |
+| Art Mode control removed | `utils()` in `app/main.js` |
 
 The Crunchyroll and HBO Max tiles bind to the real apps automatically once those are installed from the Samsung store (the launcher resolves them by name on next open).
+
+### Ad-free YouTube (TizenTube)
+The Home **YouTube** tile launches **TizenTube** (`xvvl3S1TT1.TizenTubeStandalone`), an ad-free YouTube client. I sideloaded the `TizenTubeOld.wgt` build (the one for Tizen 3–5.5), re-signed it with my own certificate (`tizen package -t wgt -s <profile>`) and installed it over SDB with `tizen install`. Samsung's own YouTube stays installed and still appears in *All apps*. For smoother playback, TizenTube's docs suggest setting the Developer-mode Host PC IP to `127.0.0.1` and rebooting once.
 
 ### Build, sign and install
 Built and signed with my own certificate profile through Tizen Studio, then installed over SDB with `python scripts/tv.py install` and launched with `python scripts/tv.py launch`. The SDK path, certificate profile, app identity and TV address live only in the ignored `.local/` (`signing.json`, `device.json`).

@@ -17,7 +17,7 @@
     { id: 'stremio', name: 'Stremio', mark: true, appId: 'IkWsFHtOY9.Stremio' },
     { id: 'netflix', name: 'Netflix', mark: true, appId: 'org.tizen.netflix-app' },
     { id: 'disneyplus', name: 'Disney+', mark: true, appId: 'MCmYXNxgcu.DisneyPlus' },
-    { id: 'youtube', name: 'YouTube', mark: true, appId: '9Ur5IzDKqV.TizenYouTube' },
+    { id: 'youtube', name: 'YouTube', mark: true, appId: 'xvvl3S1TT1.TizenTubeStandalone' },
     { id: 'appletv', name: 'Apple TV', mark: true, appId: 'com.samsung.tv.aria-video' },
     { id: 'primevideo', name: 'Prime Video', mark: true, appId: 'org.tizen.primevideo' },
     { id: 'abciview', name: 'ABC iview', mark: true, appId: 'mWK87Xghap.ABCiview' },
@@ -515,7 +515,7 @@
   }
 
   /* ---------- Navigation targets ---------- */
-  function utils() { return ['art', 'apps', 'settings']; }
+  function utils() { return ['apps', 'settings']; }
   /* prev/next run along the apps; out goes to the controls, inn comes back (or to a per-app action). */
   function axes() {
     var v = S.c.layout === 'list';
@@ -1944,9 +1944,76 @@
   QA.activate = function (action) { return activate(action) ? QA.state() : null; };
   QA.actions = function () { var view = isSettingsDetail(top()) ? appearanceEl : sheetEl.hidden ? homeEl : sheetEl; return Array.prototype.filter.call(view.querySelectorAll('[data-action]'), renderedAction).map(function (el) { return el.getAttribute('data-action'); }); };
 
+  /* ---------- Weather (Open-Meteo, no API key; New York City) ---------- */
+  var WX = { url: 'https://api.open-meteo.com/v1/forecast?latitude=40.7128&longitude=-74.0060&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York', refreshMs: 900000, el: null, temp: null, label: '', icon: 'cloud', timer: 0 };
+  var WX_SVG = {
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 7 7 0 1 0 20 14.5Z"/>',
+    cloud: '<path d="M7 18h9.2a3.4 3.4 0 0 0 .3-6.8 5 5 0 0 0-9.6-1.2A3.8 3.8 0 0 0 7 18Z"/>',
+    csun: '<path d="M8.5 7.5a3 3 0 0 1 5.6 1M8.5 3.3V2M4.6 4.1l-.6-.6M4 7.8H3M12.9 4.1l.6-.6"/><path d="M7 19h8.5a3.2 3.2 0 0 0 .3-6.4 4.6 4.6 0 0 0-8.8-1.1A3.5 3.5 0 0 0 7 19Z"/>',
+    cmoon: '<path d="M14 7.2A3.4 3.4 0 0 1 11 3a3 3 0 1 0 3.6 4.4"/><path d="M7 19h8.5a3.2 3.2 0 0 0 .3-6.4 4.6 4.6 0 0 0-8.8-1.1A3.5 3.5 0 0 0 7 19Z"/>',
+    fog: '<path d="M5 11a4.5 4.5 0 0 1 8.7-1.6A3.2 3.2 0 0 1 17 12"/><path d="M4 15h16M6 19h12"/>',
+    rain: '<path d="M7 15h9.2a3.4 3.4 0 0 0 .3-6.8 5 5 0 0 0-9.6-1.2A3.8 3.8 0 0 0 7 15Z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>',
+    snow: '<path d="M7 15h9.2a3.4 3.4 0 0 0 .3-6.8 5 5 0 0 0-9.6-1.2A3.8 3.8 0 0 0 7 15Z"/><path d="M9 19h.01M13 19h.01M11 21.5h.01M15 21.5h.01"/>',
+    storm: '<path d="M7 14h9.2a3.4 3.4 0 0 0 .3-6.8 5 5 0 0 0-9.6-1.2A3.8 3.8 0 0 0 7 14Z"/><path d="M12.5 15l-2.2 3.6h3L11 22.5"/>'
+  };
+  function wxInfo(code, night) {
+    var sun = night ? 'moon' : 'sun', part = night ? 'cmoon' : 'csun';
+    if (code === 0) return { label: 'Clear', icon: sun };
+    if (code === 1) return { label: 'Mostly clear', icon: sun };
+    if (code === 2) return { label: 'Partly cloudy', icon: part };
+    if (code === 3) return { label: 'Cloudy', icon: 'cloud' };
+    if (code === 45 || code === 48) return { label: 'Fog', icon: 'fog' };
+    if (code >= 51 && code <= 57) return { label: 'Drizzle', icon: 'rain' };
+    if (code >= 61 && code <= 67) return { label: 'Rain', icon: 'rain' };
+    if (code >= 71 && code <= 77) return { label: 'Snow', icon: 'snow' };
+    if (code >= 80 && code <= 82) return { label: 'Showers', icon: 'rain' };
+    if (code >= 85 && code <= 86) return { label: 'Snow', icon: 'snow' };
+    if (code >= 95) return { label: 'Thunderstorm', icon: 'storm' };
+    return { label: 'Cloudy', icon: 'cloud' };
+  }
+  function wxSvg(key) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (WX_SVG[key] || WX_SVG.cloud) + '</svg>'; }
+  function ensureWeatherEl() {
+    if (WX.el) return WX.el;
+    var el = document.createElement('div');
+    el.className = 'weather-chip'; el.setAttribute('aria-hidden', 'true');
+    homeEl.appendChild(el); WX.el = el; return el;
+  }
+  function renderWeather() {
+    var el = ensureWeatherEl();
+    if (WX.temp === null) { el.className = 'weather-chip'; return; }
+    var html = '<span class="wx-ico">' + wxSvg(WX.icon) + '</span><span class="wx-temp">' + WX.temp + '°</span>' + (WX.label ? '<span class="wx-cond">' + WX.label + '</span>' : '');
+    if (el._wx !== html) { el._wx = html; el.innerHTML = html; }
+    el.className = 'weather-chip show';
+  }
+  function fetchWeather() {
+    clearTimeout(WX.timer);
+    try {
+      var x = new window.XMLHttpRequest();
+      x.open('GET', WX.url, true); x.timeout = 12000;
+      x.onreadystatechange = function () {
+        if (x.readyState !== 4) return;
+        if (x.status >= 200 && x.status < 300) {
+          try {
+            var j = JSON.parse(x.responseText), c = j && j.current;
+            if (c && typeof c.temperature_2m === 'number') {
+              WX.temp = Math.round(c.temperature_2m);
+              var h = new Date().getHours(), night = h < 6 || h >= 19;
+              var info = wxInfo(c.weather_code | 0, night);
+              WX.label = info.label; WX.icon = info.icon;
+              renderWeather();
+            }
+          } catch (e) {}
+        }
+      };
+      x.send();
+    } catch (e) {}
+    WX.timer = setTimeout(fetchWeather, WX.refreshMs);
+  }
+
   /* ---------- Start ---------- */
   cueL.innerHTML = icon('left'); cueR.innerHTML = icon('right');
   initialise();
   setLook({}, { transient: true, startup: true });
-  norm(); render(); fit(); focusStage(); updateClock(); syncRotation();
+  norm(); render(); fit(); focusStage(); updateClock(); syncRotation(); fetchWeather();
 })();

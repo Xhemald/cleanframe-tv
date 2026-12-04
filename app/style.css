@@ -597,6 +597,14 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000}
 /* Child margins preserve flex spacing on engines without flex gap.
    Auto-margin controls use padding to retain their minimum separation. */
 .caption>*+*{margin-top:4px}
+.weather-chip{position:absolute;top:76px;left:50%;transform:translateX(-50%);z-index:2;display:none;align-items:center;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:var(--ink);font-size:30px;line-height:40px;font-weight:500;letter-spacing:-.2px;text-shadow:0 1px 2px rgba(0,0,0,.3);font-family:Manrope,Arial,sans-serif;white-space:nowrap}
+.weather-chip.show{display:inline-flex}
+.weather-chip>*+*{margin-left:14px}
+.weather-chip .wx-ico{width:34px;height:34px;flex:none}
+.weather-chip .wx-ico svg{width:100%;height:100%;display:block}
+.weather-chip .wx-temp{font-variant-numeric:tabular-nums}
+.weather-chip .wx-cond{font-size:24px;opacity:.82}
+.bg-light .weather-chip{background:rgba(29,26,22,.06);border-color:rgba(29,26,22,.14);text-shadow:none}
 .warn>*+*{margin-left:12px}
 .utils>*+*{margin-left:8px}
 .quiet-utils>*+*{margin-left:20px}
