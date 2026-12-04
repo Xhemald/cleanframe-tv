@@ -6,8 +6,11 @@
     disneyplus: 'MCmYXNxgcu.DisneyPlus', youtube: '9Ur5IzDKqV.TizenYouTube',
     appletv: 'com.samsung.tv.aria-video', primevideo: 'org.tizen.primevideo',
     abciview: 'mWK87Xghap.ABCiview', sbs: 'OyE7OuxlUi.SBSOnDemand',
-    applemusic: 'org.tizen.apple.apple-music'
+    applemusic: 'org.tizen.apple.apple-music', crunchyroll: 'crunchyroll'
   };
+  // Regional builds publish these services under other IDs; match the installed app by its name.
+  var NAME_BRANDS = { 'youtube': 'youtube', 'prime video': 'primevideo', 'amazon prime video': 'primevideo', 'apple tv': 'appletv', 'crunchyroll': 'crunchyroll', 'netflix': 'netflix' };
+  function nameBrand(name) { var key = String(name || '').toLowerCase().replace(/\s+/g, ' ').replace(/^\s|\s$/g, ''); return Object.prototype.hasOwnProperty.call(NAME_BRANDS, key) ? NAME_BRANDS[key] : ''; }
   var STREAMING = ['as6cYRgkPy.Binge', '73iTZRTc34.Stan', '5b8c3eb16b.BeamCTVDev',
     'cj37Ni3qXM.HBONow', 'LBUAQX1exg.Hulu', 'gzcc4LRFBF.Peacock', 'rJyOSqC6Up.CBSAllAccess',
     'Rk72oKFsRS.OtterKidsProd', '70fRFUwYlD.OtterGAProd', 'PvWgqxV3Xa.YouTubeTV',
@@ -123,9 +126,12 @@
     var finish = bounded(done, 20000);
     try {
       api().getAppsInfo(function (list) {
-        var known = {}, seen = {}, result = [], self = selfId();
+        var known = {}, claimed = {}, seen = {}, result = [], self = selfId();
         Object.keys(IDS).forEach(function (brand) { known[IDS[brand]] = brand; });
+        list.forEach(function (a) { if (known[a.id]) claimed[known[a.id]] = true; });
         list.forEach(function (a) {
+          var named = !known[a.id] && nameBrand(a.name);
+          if (named && !claimed[named]) { known[a.id] = named; claimed[named] = true; }
           var primary = !!known[a.id], stream = STREAMING.indexOf(a.id) >= 0;
           var consumer = /^[A-Za-z0-9]{10}\.[A-Za-z0-9_-]+$/.test(a.id) || CONSUMER_SYSTEM.indexOf(a.id) >= 0;
           if (a.id === self || INTERNAL.indexOf(a.id) >= 0 || seen[a.id] || !a.name || (!primary && !stream && (!a.show || !consumer))) return;
