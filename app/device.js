@@ -6,10 +6,10 @@
     disneyplus: 'MCmYXNxgcu.DisneyPlus', youtube: '9Ur5IzDKqV.TizenYouTube',
     appletv: 'com.samsung.tv.aria-video', primevideo: 'org.tizen.primevideo',
     abciview: 'mWK87Xghap.ABCiview', sbs: 'OyE7OuxlUi.SBSOnDemand',
-    applemusic: 'org.tizen.apple.apple-music', crunchyroll: 'crunchyroll'
+    applemusic: 'org.tizen.apple.apple-music', crunchyroll: 'crunchyroll', hbomax: 'hbomax'
   };
   // Regional builds publish these services under other IDs; match the installed app by its name.
-  var NAME_BRANDS = { 'youtube': 'youtube', 'prime video': 'primevideo', 'amazon prime video': 'primevideo', 'apple tv': 'appletv', 'crunchyroll': 'crunchyroll', 'netflix': 'netflix' };
+  var NAME_BRANDS = { 'youtube': 'youtube', 'prime video': 'primevideo', 'amazon prime video': 'primevideo', 'apple tv': 'appletv', 'crunchyroll': 'crunchyroll', 'netflix': 'netflix', 'hbo max': 'hbomax', 'max': 'hbomax', 'hbo': 'hbomax' };
   function nameBrand(name) { var key = String(name || '').toLowerCase().replace(/\s+/g, ' ').replace(/^\s|\s$/g, ''); return Object.prototype.hasOwnProperty.call(NAME_BRANDS, key) ? NAME_BRANDS[key] : ''; }
   var STREAMING = ['as6cYRgkPy.Binge', '73iTZRTc34.Stan', '5b8c3eb16b.BeamCTVDev',
     'cj37Ni3qXM.HBONow', 'LBUAQX1exg.Hulu', 'gzcc4LRFBF.Peacock', 'rJyOSqC6Up.CBSAllAccess',

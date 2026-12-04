@@ -23,10 +23,11 @@
     { id: 'abciview', name: 'ABC iview', mark: true, appId: 'mWK87Xghap.ABCiview' },
     { id: 'sbs', name: 'SBS On Demand', mark: true, appId: 'OyE7OuxlUi.SBSOnDemand' },
     { id: 'applemusic', name: 'Apple Music', mark: true, appId: 'org.tizen.apple.apple-music' },
-    { id: 'crunchyroll', name: 'Crunchyroll', mark: true, appId: 'crunchyroll' }
+    { id: 'crunchyroll', name: 'Crunchyroll', mark: true, appId: 'crunchyroll' },
+    { id: 'hbomax', name: 'HBO Max', mark: true, appId: 'hbomax' }
   ];
   // The Home this TV starts with, in order. Discovery replaces placeholder app IDs with the installed ones.
-  var DEFAULT_HOME = ['youtube', 'primevideo', 'appletv', 'crunchyroll', 'netflix'];
+  var DEFAULT_HOME = ['youtube', 'primevideo', 'appletv', 'crunchyroll', 'netflix', 'hbomax'];
   var GREETING_NAME = 'X';
   var PRIMARY = PRIMARY_APPS.map(function (a) { return a.id; }), APPS = PRIMARY_APPS.slice(), ALPHA = [];
   var WALLS = window.CleanFrameWallpapers || [{ id: 'misty', name: 'Misty coast', tone: 'light', ut: { tr: 'mist', br: 'mist' }, frostVeil: .20 }];
@@ -40,7 +41,7 @@
   // Ridgelines scenes by hour of the day (from 05:00, 12:00, 17:00 and 21:00); each part rotates every 15 minutes.
   var DAYPARTS = [[5, ['rl-first-light', 'rl-valley-mist']], [12, ['rl-valley-mist', 'rl-smoke-haze']],
     [17, ['rl-golden-hour', 'rl-dusk']], [21, ['rl-moonrise', 'rl-starfield', 'rl-aurora']]];
-  var KEY = 'cleanframe.home.v1', storageOk = true, catalog = { loading: false, loaded: false, error: null, request: 0, revision: 0 };
+  var KEY = 'cleanframe.home.v2', storageOk = true, catalog = { loading: false, loaded: false, error: null, request: 0, revision: 0 };
   var QA = window.ShoreQA = { minuteMs: window.ShoreQA && window.ShoreQA.minuteMs || 60000 };
   var FONTS = {
     manrope: { name: 'Manrope', family: 'Manrope', display: 600, ui: 500, clock: 500 },
